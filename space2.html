@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Espace Infini - Meta</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            background: #000000;
+            font-family: 'Georgia', serif;
+            overflow: hidden;
+            height: 100vh;
+        }
+        
+        #container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+        }
+        
+        .loading {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: #00ffff;
+            font-size: 24px;
+            z-index: 10;
+            text-align: center;
+            background: rgba(0, 0, 0, 0.9);
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 0 20px rgba(0, 255, 255, 0.3);
+            border: 2px solid #00ffff;
+        }
+        
+        #cockpit-hud {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            pointer-events: none;
+            z-index: 50;
+            display: none;
+        }
+        
+        #radar-screen {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            width: 250px;
+            height: 250px;
+            background: rgba(0, 50, 0, 0.8);
+            border: 3px solid #00ff00;
+            border-radius: 10px;
+            box-shadow: 0 0 30px rgba(0, 255, 0, 0.8), inset 0 0 20px rgba(0, 255, 0, 0.2);
+            z-index: 101;
+            display: none;
+        }
+        
+        .radar-display {
+            width: 100%;
+            height: 100%;
+        }
+        
+        #central-view {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 70%;
+            height: 60%;
+            border: 4px solid #ff6600;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: inset 0 0 50px rgba(255, 102, 0, 0.2), 0 0 30px rgba(255, 102, 0, 0.4);
+            opacity: 0.5;
+        }
+        
+        .tunnel-display {
+            width: 100%;
+            height: 100%;
+        }
+        
+        #cockpit-frame-top,
+        #cockpit-frame-bottom,
+        #cockpit-frame-left,
+        #cockpit-frame-right {
+            position: absolute;
+            background: linear-gradient(45deg, rgba(20, 20, 20, 0.7), rgba(40, 40, 40, 0.7));
+            box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.5);
+        }
+        
+        #cockpit-frame-top {
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 80px;
+            border-bottom: 2px solid #00ffff;
+        }
+        
+        #cockpit-frame-bottom {
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 80px;
+            border-top: 2px solid #ff6600;
+        }
+        
+        #cockpit-frame-left {
+            top: 80px;
+            left: 0;
+            width: 100px;
+            height: calc(100% - 160px);
+            border-right: 2px solid #00ffff;
+        }
+        
+        #cockpit-frame-right {
+            top: 80px;
+            right: 0;
+            width: 100px;
+            height: calc(100% - 160px);
+            border-left: 2px solid #ff6600;
+        }
+        
+    </style>
+</head>
+<body>
+    <div id="container"></div>
+    <div class="loading" id="loading">Chargement de l'Espace Infini...</div>
+    
+    <div id="cockpit-hud">
+        <div id="central-view">
+            <svg viewBox="0 0 800 600" class="tunnel-display">
+                <defs>
+                    <linearGradient id="tunnelGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                        <stop offset="0%" style="stop-color:#000066;stop-opacity:0.8" />
+                        <stop offset="100%" style="stop-color:#000000;stop-opacity:0.9" />
+                    </linearGradient>
+                </defs>
+                <rect width="800" height="600" fill="url(#tunnelGrad)"/>
+                <polygon points="400,180 480,220 480,380 400,420 320,380 320,220" fill="none" stroke="#ff6600" stroke-width="3"/>
+                <polygon points="400,220 460,250 460,350 400,380 340,350 340,250" fill="none" stroke="#ff8800" stroke-width="2"/>
+                <polygon points="400,250 440,270 440,330 400,350 360,330 360,270" fill="none" stroke="#ffaa00" stroke-width="2"/>
+                <polygon points="400,270 425,285 425,315 400,330 375,315 375,285" fill="none" stroke="#ffcc00" stroke-width="1"/>
+                <line x1="0" y1="300" x2="400" y2="300" stroke="#ff6600" stroke-width="2"/>
+                <line x1="800" y1="300" x2="400" y2="300" stroke="#ff6600" stroke-width="2"/>
+                <line x1="100" y1="0" x2="400" y2="300" stroke="#ff8800" stroke-width="1" opacity="0.6"/>
+                <line x1="700" y1="0" x2="400" y2="300" stroke="#ff8800" stroke-width="1" opacity="0.6"/>
+                <line x1="100" y1="600" x2="400" y2="300" stroke="#ff8800" stroke-width="1" opacity="0.6"/>
+                <line x1="700" y1="600" x2="400" y2="300" stroke="#ff8800" stroke-width="1" opacity="0.6"/>
+                <circle cx="400" cy="300" r="20" fill="none" stroke="#00ffff" stroke-width="2"/>
+                <line x1="400" y1="280" x2="400" y2="320" stroke="#00ffff" stroke-width="2"/>
+                <line x1="380" y1="300" x2="420" y1="300" stroke="#00ffff" stroke-width="2"/>
+                <text x="50" y="40" fill="#ff6600" font-size="20" font-family="monospace">ACC</text>
+                <text x="750" y="40" fill="#ff6600" font-size="20" font-family="monospace">ALT</text>
+                <text x="50" y="580" fill="#ff6600" font-size="20" font-family="monospace">DEC</text>
+                <text x="720" y="580" fill="#ff6600" font-size="20" font-family="monospace">L2</text>
+                <line x1="0" y1="100" x2="800" y2="100" stroke="#ffcc00" stroke-width="2" opacity="0.7"/>
+                <line x1="0" y1="500" x2="800" y2="500" stroke="#ffcc00" stroke-width="2" opacity="0.7"/>
+            </svg>
+        </div>
+        
+        <div id="cockpit-frame-top"></div>
+        <div id="cockpit-frame-bottom"></div>
+        <div id="cockpit-frame-left"></div>
+        <div id="cockpit-frame-right"></div>
+        
+        <div id="radar-screen">
+            <svg viewBox="0 0 250 250" class="radar-display" id="radar-svg">
+                <defs>
+                    <radialGradient id="radarGlow">
+                        <stop offset="0%" style="stop-color:#00ff00;stop-opacity:0.1" />
+                        <stop offset="100%" style="stop-color:#003300;stop-opacity:0.5" />
+                    </radialGradient>
+                </defs>
+                <circle cx="125" cy="125" r="120" fill="url(#radarGlow)"/>
+                <circle cx="125" cy="125" r="120" fill="none" stroke="#00ff00" stroke-width="2" opacity="0.6"/>
+                <circle cx="125" cy="125" r="80" fill="none" stroke="#00ff00" stroke-width="2" opacity="0.5"/>
+                <circle cx="125" cy="125" r="40" fill="none" stroke="#00ff00" stroke-width="2" opacity="0.4"/>
+                <line x1="125" y1="5" x2="125" y2="245" stroke="#00ff00" stroke-width="1.5" opacity="0.4"/>
+                <line x1="5" y1="125" x2="245" y2="125" stroke="#00ff00" stroke-width="1.5" opacity="0.4"/>
+                <circle cx="125" cy="125" r="4" fill="#00ff00" opacity="0.9"/>
+            </svg>
+        </div>
+        
+        <!-- Modale des contrôles -->
+        <div id="controls-modal" style="position: fixed; top: 10px; left: 10px; z-index: 1000; display: none;">
+            <div style="background: rgba(0, 0, 0, 0.9); color: #00ff00; padding: 20px; border-radius: 10px; border: 2px solid #00ff00; font-family: 'Courier New', monospace; width: 400px; height: 80vh; overflow-y: auto; overflow-x: hidden;">
+                <h3 style="margin: 0 0 15px 0; text-align: center; color: #ffff00;">🚀 CONTRÔLES SPATIAUX</h3>
+                
+                <div style="margin-bottom: 15px;">
+                    <h4 style="color: #00ffff; margin: 10px 0 5px 0;">🌌 Navigation :</h4>
+                    <div style="font-size: 12px; line-height: 1.4;">
+                        <div><span style="color: #ffff00;">W/A/S/D</span> - Déplacement spatial</div>
+                        <div><span style="color: #ffff00;">Espace/Shift</span> - Monter/Descendre</div>
+                        <div><span style="color: #ffff00;">Q/E</span> - Rotation</div>
+                        <div><span style="color: #ffff00;">R</span> - Vue 1ère/3ème personne</div>
+                    </div>
+                </div>
+                
+                <div style="margin-bottom: 15px;">
+                    <h4 style="color: #00ffff; margin: 10px 0 5px 0;">⚔️ Combat :</h4>
+                    <div style="font-size: 12px; line-height: 1.4;">
+                        <div><span style="color: #ffff00;">Clic Gauche</span> - Tirs laser</div>
+                        <div><span style="color: #ffff00;">Clic Droit</span> - Missiles spatiaux</div>
+                        <div><span style="color: #ffff00;">F</span> - Tir manuel</div>
+                    </div>
+                </div>
+                
+                <div style="margin-bottom: 15px;">
+                    <h4 style="color: #00ffff; margin: 10px 0 5px 0;">🪐 Exploration :</h4>
+                    <div style="font-size: 12px; line-height: 1.4;">
+                        <div><span style="color: #ffff00;">J</span> - Approche Jupiter</div>
+                        <div><span style="color: #ffff00;">P</span> - Mode Planète</div>
+                        <div><span style="color: #ffff00;">S</span> - Mode Structures</div>
+                    </div>
+                </div>
+                
+                <div style="margin-bottom: 15px;">
+                    <h4 style="color: #00ffff; margin: 10px 0 5px 0;">📡 Radar :</h4>
+                    <div style="font-size: 12px; line-height: 1.4;">
+                        <div><span style="color: #ffff00;">O</span> - Zoom radar</div>
+                        <div><span style="color: #ffff00;">T</span> - Mode radar avancé</div>
+                    </div>
+                </div>
+                
+                <div style="margin-bottom: 15px;">
+                    <h4 style="color: #00ffff; margin: 10px 0 5px 0;">🌠 Codes de destination :</h4>
+                    <div style="font-size: 11px; line-height: 1.3;">
+                        <div><span style="color: #ff6600;">01234</span> - Métropole Principale</div>
+                        <div><span style="color: #ff6600;">012345</span> - Galerie Spatiale</div>
+                        <div><span style="color: #ff6600;">0123456</span> - Zone de Combat</div>
+                        <div><span style="color: #ff6600;">01234567</span> - Orbite de Jupiter</div>
+                    </div>
+                </div>
+                
+                <div style="text-align: center; margin-top: 15px;">
+                    <button onclick="toggleControlsModal()" style="background: #ff6600; color: white; border: none; padding: 8px 16px; border-radius: 5px; cursor: pointer; font-weight: bold;">
+                        ✕ Fermer
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Bouton pour afficher les contrôles -->
+        <button id="controls-button" onclick="toggleControlsModal()" style="position: fixed; top: 10px; left: 10px; z-index: 999; background: rgba(0, 255, 0, 0.8); color: black; border: 2px solid #00ff00; padding: 8px 12px; border-radius: 5px; cursor: pointer; font-weight: bold; font-family: 'Courier New', monospace;">
+            🚀 AIDE
+        </button>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="fps.js"></script>
+    <script src="planetes/namek.js"></script>
+    <script src="navette.js"></script>
+    <script src="weapons.js"></script>
+    <script src="maison-sphere.js"></script>
+    <script src="enemy.js"></script>
+    <script src="stargate-library.js"></script>
+    <script src="collection.js"></script>
+    <script src="speedaura.js"></script>
+    
+    <script>
+        let scene, camera, renderer, fpsController, namekManager, navetteManager, shootingSystem, energyWeapon, sphereStructuresManager, enemyShuttlesManager, stargateSystem, chevronInterface, collectionSystem, speedAura, gameOver, capsuleSpheres, velocity;
+        
+        window.onload = function() {
+            if (typeof THREE === 'undefined') {
+                console.error('Three.js non chargé');
+                return;
+            }
+            init();
+        };
+        
+        function init() {
+            console.log('Initialisation de l\'Espace Infini...');
+            
+            scene = new THREE.Scene();
+            scene.background = new THREE.Color(0x000000);
+            
+            camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 100000);
+            camera.position.set(0, 5, 10);
+            
+            renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.shadowMap.enabled = true;
+            renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+            document.getElementById('container').appendChild(renderer.domElement);
+            
+            // Initialiser les systèmes modulaires
+            namekManager = new NamekManager(scene);
+            navetteManager = new NavetteManager(scene, camera);
+            sphereStructuresManager = new SphereStructuresManager(scene);
+            enemyShuttlesManager = new EnemyShuttlesManager(scene);
+            
+            // Initialiser le système de tir après la navette
+            navetteManager.createNavette();
+            shootingSystem = new ShootingSystem(scene, navetteManager, camera);
+            energyWeapon = new EnergyWeaponSystem(scene, camera);
+            
+            // Initialiser les systèmes Stargate
+            stargateSystem = new StargateSystem(scene, camera);
+            stargateSystem.createStargate();
+            chevronInterface = new ChevronInterface(stargateSystem);
+            window.stargateSystem = stargateSystem;
+            window.chevronInterface = chevronInterface;
+            
+            // Système de collection
+            collectionSystem = new CollectionSystem(scene, camera, null, null);
+            window.collectionSystem = collectionSystem;
+
+            speedAura = new SpeedAuraSystem(scene, navetteManager);
+            speedAura.initialize();
+            window.speedAura = speedAura;
+            
+            // Variables globales
+            gameOver = false;
+            capsuleSpheres = [];
+            velocity = new THREE.Vector3();
+            
+            // Variables de combat
+            let kills = 0;
+            let money = 0;
+            
+            // Utiliser les systèmes
+            namekManager.createStarBackground();
+            namekManager.createNamek();
+            sphereStructuresManager.createCapsuleSpheres();
+            enemyShuttlesManager.createFlyingCars();
+            
+            // Exposer les fonctions globales de navette.js
+            window.navetteManager = navetteManager;
+            window.sphereStructuresManager = sphereStructuresManager;
+            window.enemyShuttlesManager = enemyShuttlesManager;
+            window.stargateSystem = stargateSystem;
+            window.energyWeapon = energyWeapon;
+            
+            // Initialiser le contrôleur FPS
+            fpsController = new FPSController(camera, renderer);
+            window.fpsController = fpsController;
+            
+            // Repositionner la navette loin de Namek
+            if (navetteManager && navetteManager.navette) {
+                navetteManager.navette.position.set(0, 0, 0); // Position sûre au centre
+            }
+            
+            window.addEventListener('resize', onWindowResize);
+            document.addEventListener('keydown', onKeyDown);
+            document.addEventListener('mousedown', onMouseDown);
+            document.addEventListener('mouseup', onMouseUp);
+            
+            // Écouter le clic molette (bouton 1) pour les armes énergétiques
+            document.addEventListener('mousedown', (event) => {
+                if (event.button === 1) { // Molette du milieu
+                    event.preventDefault();
+                    if (energyWeapon && navetteManager && navetteManager.navette) {
+                        energyWeapon.fireEnergyBall(navetteManager.navette);
+                    }
+                }
+            });
+            
+            document.getElementById('loading').style.display = 'none';
+            
+            // Activer la vue première personne par défaut pour voir le radar
+            toggleFirstPersonView();
+            
+            animate();
+        }
+        
+        function onWindowResize() {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        }
+        
+        function onKeyDown(event) {
+            const key = event.key.toLowerCase();
+            
+            // === CHANGEMENT DE VITESSE ===
+            if (key === '1' || key === '2' || key === '3') {
+                if (navetteManager && typeof navetteManager.setSpeedMode === 'function') {
+                    navetteManager.setSpeedMode(parseInt(key));
+                }
+            }
+            
+            // === CONTRÔLES DE NAVIGATION DE LA NAVETTE ===
+            if (navetteManager && navetteManager.navette) {
+                const navette = navetteManager.navette;
+                
+                // Vitesses de mouvement avec multiplicateur
+                const baseSpeed = 500;
+                const speedMultiplier = (typeof navetteManager.getCurrentSpeedMultiplier === 'function') ? navetteManager.getCurrentSpeedMultiplier() : 1;
+                const moveSpeed = baseSpeed * speedMultiplier;
+                const rotateSpeed = 0.25; // Vitesse de rotation augmentée pour navigation fluide
+                
+                // Contrôles de déplacement
+                if (key === 'w') {
+                    // Avancer vers l'avant
+                    navette.position.z -= moveSpeed;
+                } else if (key === 's') {
+                    // Reculer vers l'arrière
+                    navette.position.z += moveSpeed;
+                } else if (key === 'a') {
+                    // Déplacement vers la gauche
+                    navette.position.x -= moveSpeed;
+                } else if (key === 'd') {
+                    // Déplacement vers la droite
+                    navette.position.x += moveSpeed;
+                } else if (key === ' ') {
+                    // Monter verticalement
+                    event.preventDefault();
+                    navette.position.y += moveSpeed;
+                } else if (key === 'shift') {
+                    // Descendre verticalement
+                    navette.position.y -= moveSpeed;
+                } else if (key === 'q') {
+                    // Rotation vers la gauche
+                    navette.rotation.y += rotateSpeed;
+                } else if (key === 'e') {
+                    // Rotation vers la droite
+                    navette.rotation.y -= rotateSpeed;
+                }
+            }
+            
+            if (key === 'r') {
+                // Toggle vue première/troisième personne
+                toggleFirstPersonView();
+            }
+            
+            if (key === 'f') {
+                // Tir manuel
+                if (shootingSystem) {
+                    shootingSystem.fireTriangleProjectiles();
+                }
+            }
+            
+            if (key === 'o') {
+                // Zoom radar
+                if (navetteManager) {
+                    navetteManager.cycleRadarZoom();
+                }
+            }
+            
+            if (key === 'h') {
+                toggleControlsModal();
+            }
+            
+            // === CONTRÔLES STARGATE ===
+            if (key === 'g') {
+                // Toggle Stargate
+                if (stargateSystem) {
+                    stargateSystem.toggleStargate();
+                }
+            }
+            
+            if (key === 'e') {
+                // Ouvrir interface chevrons
+                if (chevronInterface) {
+                    chevronInterface.open();
+                }
+            }
+            
+            // === CONTRÔLES DES NOUVEAUX SYSTÈMES ===
+
+            if (key === 'a' && collectionSystem) {
+                collectionSystem.collect();
+            }
+
+            if (key === 'b' && collectionSystem) {
+                collectionSystem.reunite('balls');
+            }
+
+            if (key === 'c' && collectionSystem) {
+                collectionSystem.reunite('stones');
+            }
+
+            if (key === 'u' && speedAura) {
+                speedAura.setActive(!speedAura.isActive);
+            }
+        }
+        
+        function onMouseDown(event) {
+            if (event.button === 0) {
+                // Clic gauche : tir laser
+                event.preventDefault();
+                if (shootingSystem) {
+                    shootingSystem.leftMouseDown = true;
+                    shootingSystem.startContinuousFire();
+                }
+            }
+            
+            if (event.button === 2) {
+                // Clic droit : missiles spatiaux
+                event.preventDefault();
+                if (shootingSystem) {
+                    shootingSystem.rightMouseDown = true;
+                    fireHomingMissileToNamek(); // Fonction personnalisée
+                    // startHomingFire personnalisé
+                    if (!shootingSystem.homingInterval) {
+                        shootingSystem.homingInterval = setInterval(() => {
+                            if (shootingSystem.rightMouseDown) {
+                                fireHomingMissileToNamek();
+                            }
+                        }, 300); // Délai plus long pour éviter les conflits
+                    }
+                }
+            }
+        }
+        
+        function onMouseUp(event) {
+            if (event.button === 0) {
+                if (shootingSystem) {
+                    shootingSystem.leftMouseDown = false;
+                    shootingSystem.stopContinuousFire();
+                }
+            }
+            
+            if (event.button === 2) {
+                if (shootingSystem) {
+                    shootingSystem.rightMouseDown = false;
+                    shootingSystem.stopHomingFire();
+                }
+            }
+        }
+        
+        // Fonction personnalisée pour tirer des missiles vers Namek
+        function fireHomingMissileToNamek() {
+            if (!shootingSystem || !navetteManager || !navetteManager.navette) return;
+            
+            const navette = navetteManager.navette;
+            
+            // Position de départ
+            const worldPos = new THREE.Vector3();
+            worldPos.copy(navette.position);
+            
+            // Direction de tir basée sur la caméra
+            const direction = new THREE.Vector3(0, 0, -1);
+            direction.applyQuaternion(camera.quaternion);
+            
+            // Utiliser namekManager au lieu de chercher dans scene.children
+            if (!namekManager || !namekManager.namek) {
+                console.log('Namek non trouvée comme cible');
+                return;
+            }
+            
+            console.log('Missile tiré vers Namek');
+            
+            // Créer le missile
+            const geometry = new THREE.SphereGeometry(2, 8, 8);
+            const material = new THREE.MeshBasicMaterial({
+                color: 0xff00ff,
+                transparent: true,
+                opacity: 0.9
+            });
+            
+            const missile = new THREE.Mesh(geometry, material);
+            missile.position.copy(worldPos);
+            
+            missile.userData = {
+                velocity: direction.clone().multiplyScalar(9000 * 0.8),
+                lifetime: 5 * 1.5,
+                target: namekManager.namek,
+                isHoming: true
+            };
+            
+            scene.add(missile);
+            shootingSystem.homingMissiles.push(missile);
+        }
+        
+        function animate() {
+            requestAnimationFrame(animate);
+            
+            const delta = 0.016; // Delta time fixe
+            
+            // Mettre à jour le contrôleur FPS
+            if (fpsController) fpsController.update();
+            
+            // Utiliser les systèmes modulaires
+            if (navetteManager && navetteManager.navette) {
+                // Calculer la vitesse de la navette pour les tirs
+                const currentPosition = navetteManager.navette.position.clone();
+                if (navetteManager.navette.userData.lastPosition) {
+                    const velocity = currentPosition.clone().sub(navetteManager.navette.userData.lastPosition);
+                    navetteManager.navette.userData.velocity = velocity;
+                }
+                navetteManager.navette.userData.lastPosition = currentPosition;
+                
+                namekManager.update(navetteManager.navette, gameOver, capsuleSpheres, velocity);
+                navetteManager.animate();
+            }
+            
+            // Mettre à jour les structures sphériques
+            if (sphereStructuresManager) {
+                sphereStructuresManager.update();
+            }
+            
+            // Mettre à jour les navettes ennemies
+            if (enemyShuttlesManager) {
+                enemyShuttlesManager.updateEnemies(delta, navetteManager.navette, gameOver, shootingSystem.projectiles, sphereStructuresManager.capsuleSpheres, sphereStructuresManager.checkStructureCollision.bind(sphereStructuresManager));
+            }
+            
+            if (shootingSystem) {
+                shootingSystem.update(delta);
+                
+                // === GESTION DES PROJECTILES QUI TOUCHENT LES DÉBRIS ===
+                for (let i = shootingSystem.projectiles.length - 1; i >= 0; i--) {
+                    if (shootingSystem.projectiles[i].userData.hitDebris) {
+                        scene.remove(shootingSystem.projectiles[i]);
+                        shootingSystem.projectiles.splice(i, 1);
+                    }
+                }
+                
+                // Retirer projectiles qui ont touché les stations
+                for (let i = shootingSystem.projectiles.length - 1; i >= 0; i--) {
+                    if (shootingSystem.projectiles[i].userData.hitSphere) {
+                        scene.remove(shootingSystem.projectiles[i]);
+                        shootingSystem.projectiles.splice(i, 1);
+                    }
+                }
+                
+                // === GESTION DES COLLISIONS AVEC LES ENNEMIS ===
+                if (enemyShuttlesManager && shootingSystem.projectiles.length > 0) {
+                    const combatResult = enemyShuttlesManager.handleEnemyDamage(
+                        shootingSystem.projectiles, 
+                        createExplosion, 
+                        kills, 
+                        money
+                    );
+                    kills = combatResult.kills;
+                    money = combatResult.money;
+                }
+            }
+            
+            if (energyWeapon) {
+                energyWeapon.update(delta, namekManager, shootingSystem.projectiles, navetteManager.navette, velocity);
+            }
+            
+            // Mettre à jour le Stargate
+            if (stargateSystem) {
+                stargateSystem.update(delta);
+            }
+            
+            // Mettre à jour les nouveaux systèmes
+            if (collectionSystem) collectionSystem.update();
+            if (speedAura) speedAura.update(delta);
+            
+            // Vérifier les collisions avec les structures sphériques
+            if (sphereStructuresManager && navetteManager && navetteManager.navette) {
+                sphereStructuresManager.checkShuttleCollisions(navetteManager.navette, gameOver, velocity);
+            }
+            
+            renderer.render(scene, camera);
+        }
+        
+        // === FONCTION POUR LA MODALE DES CONTRÔLES ===
+        function toggleControlsModal() {
+            const modal = document.getElementById('controls-modal');
+            const button = document.getElementById('controls-button');
+            
+            if (modal.style.display === 'none' || modal.style.display === '') {
+                modal.style.display = 'block';
+                button.textContent = '✕ FERMER';
+                button.style.background = 'rgba(255, 102, 0, 0.8)';
+            } else {
+                modal.style.display = 'none';
+                button.textContent = '🚀 AIDE';
+                button.style.background = 'rgba(0, 255, 0, 0.8)';
+            }
+        }
+        
+        // === FONCTION POUR LES EXPLOSIONS ===
+        function createExplosion(position, isEnemyDeath = false) {
+            const explosionGeometry = new THREE.SphereGeometry(5, 8, 8);
+            const explosionMaterial = new THREE.MeshBasicMaterial({
+                color: isEnemyDeath ? 0xff0000 : 0xffaa00,
+                transparent: true,
+                opacity: 0.8
+            });
+            
+            const explosion = new THREE.Mesh(explosionGeometry, explosionMaterial);
+            explosion.position.copy(position);
+            scene.add(explosion);
+            
+            // Animation d'explosion
+            let scale = 0.1;
+            const animateExplosion = () => {
+                scale += 0.1;
+                explosion.scale.setScalar(scale);
+                explosion.material.opacity -= 0.05;
+                
+                if (explosion.material.opacity > 0) {
+                    requestAnimationFrame(animateExplosion);
+                } else {
+                    scene.remove(explosion);
+                }
+            };
+            animateExplosion();
+        }
+        
+    </script>
+</body>
+</html>
+
